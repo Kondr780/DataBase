@@ -2,6 +2,7 @@
 
 1.1. Добавление исполнителя
 
+```sql
 CREATE OR REPLACE PROCEDURE add\_artist(
 
 &#x20;   p\_name VARCHAR(50),
@@ -29,10 +30,12 @@ $$;
 CALL add\_artist('Linkin Park', 1996);
 
 
-
+```
 
 
 1.2. Обновление длительности песни
+
+```sql
 
 CREATE OR REPLACE PROCEDURE update\_song\_duration(
 
@@ -62,11 +65,13 @@ $$;
 
 CALL update\_song\_duration(1, 240);
 
-
+```
 
 
 
 1.3. Удаление песни
+
+```sql
 
 CREATE OR REPLACE PROCEDURE delete\_song(
 
@@ -91,12 +96,14 @@ $$;
 
 
 CALL delete\_song(1);
-
+```
 
 
 
 
 Просмотр всех пользовательских процедур
+
+```sql
 
 SELECT routine\_name
 
@@ -106,13 +113,16 @@ WHERE routine\_type = 'PROCEDURE'
 
 AND routine\_schema = 'public';
 
-
+```
 
 
 
 2\. Хранимые функции
 
 2.1. Получение названия песни по ID
+
+
+```sql
 
 CREATE OR REPLACE FUNCTION get\_song\_title(
 
@@ -146,11 +156,13 @@ $$;
 
 SELECT get\_song\_title(1);
 
-
+```
 
 
 
 2.2. Перевод секунд в минуты
+
+```sql
 
 CREATE OR REPLACE FUNCTION seconds\_to\_minutes(
 
@@ -177,10 +189,12 @@ $$;
 SELECT seconds\_to\_minutes(240);
 
 
-
+```
 
 
 2.3. Получение года выпуска альбома
+
+```sql
 
 CREATE OR REPLACE FUNCTION get\_release\_year(
 
@@ -215,12 +229,14 @@ $$;
 SELECT get\_release\_year(1);
 
 
-
+```
 
 
 3\. Функции с переменными
 
 3.1. Подсчёт количества альбомов исполнителя
+
+```sql
 
 CREATE OR REPLACE FUNCTION count\_albums(
 
@@ -256,11 +272,13 @@ $$;
 
 SELECT count\_albums(1);
 
-
+```
 
 
 
 3.2. Подсчёт общей длительности альбома
+
+```sql
 
 CREATE OR REPLACE FUNCTION album\_duration(
 
@@ -298,11 +316,13 @@ $$;
 
 SELECT album\_duration(1);
 
-
+```
 
 
 
 3.3. Подсчёт количества жанров песни
+
+```sql
 
 CREATE OR REPLACE FUNCTION count\_song\_genres(
 
@@ -339,10 +359,12 @@ $$;
 SELECT count\_song\_genres(1);
 
 
-
+```
 
 
 Просмотр всех пользовательских функций
+
+```sql
 
 SELECT routine\_name
 
@@ -352,13 +374,15 @@ WHERE routine\_type = 'FUNCTION'
 
 AND routine\_schema = 'public';
 
-
+```
 
 
 
 4\. DO
 
 Подсчёт общего количества песен в базе данных.
+
+```sql
 
 DO $$
 
@@ -379,12 +403,14 @@ END;
 $$ LANGUAGE plpgsql;
 
 
-
+```
 
 
 5\. IF
 
 Определение того, является ли песня длинной.
+
+```sql
 
 CREATE OR REPLACE FUNCTION is\_long\_song(
 
@@ -418,13 +444,15 @@ $$;
 
 SELECT is\_long\_song(350);
 
-
+```
 
 
 
 6\. CASE
 
 Определение категории песни по длительности.
+
+```sql
 
 CREATE OR REPLACE FUNCTION song\_category(
 
@@ -464,13 +492,15 @@ $$;
 
 SELECT song\_category(240);
 
-
+```
 
 
 
 7\. WHILE
 
 Добавление нескольких тестовых исполнителей.
+
+```sql
 
 CREATE OR REPLACE PROCEDURE add\_test\_artists(
 
@@ -508,13 +538,15 @@ $$;
 
 CALL add\_test\_artists(5);
 
-
+```
 
 
 
 8\. Блок EXCEPTION
 
 Обработка ошибки при добавлении уже существующего жанра.
+
+```sql
 
 CREATE OR REPLACE PROCEDURE add\_genre(
 
@@ -551,7 +583,7 @@ CALL add\_genre('Rock');
 CALL add\_genre('Rock');
 
 
-
+```
 
 
 Здесь используется ограничение UNIQUE, которое уже есть в твоей таблице genre.
@@ -559,6 +591,8 @@ CALL add\_genre('Rock');
 9\. Оператор RAISE
 
 Проверка существования исполнителя по ID.
+
+```sql
 
 CREATE OR REPLACE PROCEDURE check\_artist(
 
@@ -597,4 +631,4 @@ $$;
 
 
 CALL check\_artist(1);
-
+```
