@@ -1,634 +1,347 @@
-1\. Хранимые процедуры
+# 1. Хранимые процедуры
 
-1.1. Добавление исполнителя
+## 1.1. Добавление исполнителя
 
 ```sql
-CREATE OR REPLACE PROCEDURE add\_artist(
-
-&#x20;   p\_name VARCHAR(50),
-
-&#x20;   p\_formed\_year INT
-
+CREATE OR REPLACE PROCEDURE add_artist(
+    p_name VARCHAR(50),
+    p_formed_year INT
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   INSERT INTO artist(name, formed\_year)
-
-&#x20;   VALUES (p\_name, p\_formed\_year);
-
+    INSERT INTO artist(name, formed_year)
+    VALUES (p_name, p_formed_year);
 END;
-
 $$;
 
-
-
-CALL add\_artist('Linkin Park', 1996);
-
-
+CALL add_artist('Linkin Park', 1996);
 ```
 
-
-1.2. Обновление длительности песни
+## 1.2. Обновление длительности песни
 
 ```sql
-
-CREATE OR REPLACE PROCEDURE update\_song\_duration(
-
-&#x20;   p\_song\_id INT,
-
-&#x20;   p\_duration INT
-
+CREATE OR REPLACE PROCEDURE update_song_duration(
+    p_song_id INT,
+    p_duration INT
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   UPDATE song
-
-&#x20;   SET duration\_sec = p\_duration
-
-&#x20;   WHERE song\_id = p\_song\_id;
-
+    UPDATE song
+    SET duration_sec = p_duration
+    WHERE song_id = p_song_id;
 END;
-
 $$;
 
-
-
-CALL update\_song\_duration(1, 240);
-
+CALL update_song_duration(1, 240);
 ```
 
-
-
-1.3. Удаление песни
+## 1.3. Удаление песни
 
 ```sql
-
-CREATE OR REPLACE PROCEDURE delete\_song(
-
-&#x20;   p\_song\_id INT
-
+CREATE OR REPLACE PROCEDURE delete_song(
+    p_song_id INT
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   DELETE FROM song
-
-&#x20;   WHERE song\_id = p\_song\_id;
-
+    DELETE FROM song
+    WHERE song_id = p_song_id;
 END;
-
 $$;
 
-
-
-CALL delete\_song(1);
+CALL delete_song(1);
 ```
 
-
-
-
-Просмотр всех пользовательских процедур
+## Просмотр всех пользовательских процедур
 
 ```sql
-
-SELECT routine\_name
-
-FROM information\_schema.routines
-
-WHERE routine\_type = 'PROCEDURE'
-
-AND routine\_schema = 'public';
-
+SELECT routine_name
+FROM information_schema.routines
+WHERE routine_type = 'PROCEDURE'
+AND routine_schema = 'public';
 ```
 
+# 2. Хранимые функции
 
-
-2\. Хранимые функции
-
-2.1. Получение названия песни по ID
-
+## 2.1. Получение названия песни по ID
 
 ```sql
-
-CREATE OR REPLACE FUNCTION get\_song\_title(
-
-&#x20;   p\_song\_id INT
-
+CREATE OR REPLACE FUNCTION get_song_title(
+    p_song_id INT
 )
-
 RETURNS TEXT
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   RETURN (
-
-&#x20;       SELECT title
-
-&#x20;       FROM song
-
-&#x20;       WHERE song\_id = p\_song\_id
-
-&#x20;   );
-
+    RETURN (
+        SELECT title
+        FROM song
+        WHERE song_id = p_song_id
+    );
 END;
-
 $$;
 
-
-
-SELECT get\_song\_title(1);
-
+SELECT get_song_title(1);
 ```
 
-
-
-2.2. Перевод секунд в минуты
+## 2.2. Перевод секунд в минуты
 
 ```sql
-
-CREATE OR REPLACE FUNCTION seconds\_to\_minutes(
-
-&#x20;   p\_seconds INT
-
+CREATE OR REPLACE FUNCTION seconds_to_minutes(
+    p_seconds INT
 )
-
 RETURNS NUMERIC
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   RETURN p\_seconds / 60.0;
-
+    RETURN p_seconds / 60.0;
 END;
-
 $$;
 
-
-
-SELECT seconds\_to\_minutes(240);
-
-
+SELECT seconds_to_minutes(240);
 ```
 
-
-2.3. Получение года выпуска альбома
+## 2.3. Получение года выпуска альбома
 
 ```sql
-
-CREATE OR REPLACE FUNCTION get\_release\_year(
-
-&#x20;   p\_album\_id INT
-
+CREATE OR REPLACE FUNCTION get_release_year(
+    p_album_id INT
 )
-
 RETURNS INT
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   RETURN (
-
-&#x20;       SELECT release\_year
-
-&#x20;       FROM album
-
-&#x20;       WHERE album\_id = p\_album\_id
-
-&#x20;   );
-
+    RETURN (
+        SELECT release_year
+        FROM album
+        WHERE album_id = p_album_id
+    );
 END;
-
 $$;
 
-
-
-SELECT get\_release\_year(1);
-
-
+SELECT get_release_year(1);
 ```
 
+# 3. Функции с переменными
 
-3\. Функции с переменными
-
-3.1. Подсчёт количества альбомов исполнителя
+## 3.1. Подсчёт количества альбомов исполнителя
 
 ```sql
-
-CREATE OR REPLACE FUNCTION count\_albums(
-
-&#x20;   p\_artist\_id INT
-
+CREATE OR REPLACE FUNCTION count_albums(
+    p_artist_id INT
 )
-
 RETURNS INT
-
 LANGUAGE plpgsql
-
 AS $$
-
 DECLARE
-
-&#x20;   album\_count INT;
-
+    album_count INT;
 BEGIN
+    SELECT COUNT(*) INTO album_count
+    FROM album
+    WHERE artist_id = p_artist_id;
 
-&#x20;   SELECT COUNT(\*) INTO album\_count
-
-&#x20;   FROM album
-
-&#x20;   WHERE artist\_id = p\_artist\_id;
-
-&#x20;   RETURN album\_count;
-
+    RETURN album_count;
 END;
-
 $$;
 
-
-
-SELECT count\_albums(1);
-
+SELECT count_albums(1);
 ```
 
-
-
-3.2. Подсчёт общей длительности альбома
+## 3.2. Подсчёт общей длительности альбома
 
 ```sql
-
-CREATE OR REPLACE FUNCTION album\_duration(
-
-&#x20;   p\_album\_id INT
-
+CREATE OR REPLACE FUNCTION album_duration(
+    p_album_id INT
 )
-
 RETURNS BIGINT
-
 LANGUAGE plpgsql
-
 AS $$
-
 DECLARE
-
-&#x20;   total\_duration BIGINT;
-
+    total_duration BIGINT;
 BEGIN
+    SELECT COALESCE(SUM(duration_sec), 0)
+    INTO total_duration
+    FROM song
+    WHERE album_id = p_album_id;
 
-&#x20;   SELECT COALESCE(SUM(duration\_sec), 0)
-
-&#x20;   INTO total\_duration
-
-&#x20;   FROM song
-
-&#x20;   WHERE album\_id = p\_album\_id;
-
-&#x20;   RETURN total\_duration;
-
+    RETURN total_duration;
 END;
-
 $$;
 
-
-
-SELECT album\_duration(1);
-
+SELECT album_duration(1);
 ```
 
-
-
-3.3. Подсчёт количества жанров песни
+## 3.3. Подсчёт количества жанров песни
 
 ```sql
-
-CREATE OR REPLACE FUNCTION count\_song\_genres(
-
-&#x20;   p\_song\_id INT
-
+CREATE OR REPLACE FUNCTION count_song_genres(
+    p_song_id INT
 )
-
 RETURNS INT
-
 LANGUAGE plpgsql
-
 AS $$
-
 DECLARE
-
-&#x20;   genre\_count INT;
-
+    genre_count INT;
 BEGIN
+    SELECT COUNT(*) INTO genre_count
+    FROM song_genre
+    WHERE song_id = p_song_id;
 
-&#x20;   SELECT COUNT(\*) INTO genre\_count
-
-&#x20;   FROM song\_genre
-
-&#x20;   WHERE song\_id = p\_song\_id;
-
-&#x20;   RETURN genre\_count;
-
+    RETURN genre_count;
 END;
-
 $$;
 
-
-
-SELECT count\_song\_genres(1);
-
-
+SELECT count_song_genres(1);
 ```
 
-
-Просмотр всех пользовательских функций
+## Просмотр всех пользовательских функций
 
 ```sql
-
-SELECT routine\_name
-
-FROM information\_schema.routines
-
-WHERE routine\_type = 'FUNCTION'
-
-AND routine\_schema = 'public';
-
+SELECT routine_name
+FROM information_schema.routines
+WHERE routine_type = 'FUNCTION'
+AND routine_schema = 'public';
 ```
 
-
-
-4\. DO
+# 4. DO
 
 Подсчёт общего количества песен в базе данных.
 
 ```sql
-
 DO $$
-
 DECLARE
-
-&#x20;   song\_count INT;
-
+    song_count INT;
 BEGIN
+    SELECT COUNT(*) INTO song_count
+    FROM song;
 
-&#x20;   SELECT COUNT(\*) INTO song\_count
-
-&#x20;   FROM song;
-
-&#x20;   RAISE NOTICE 'Количество песен: %', song\_count;
-
+    RAISE NOTICE 'Количество песен: %', song_count;
 END;
-
 $$ LANGUAGE plpgsql;
-
-
 ```
 
-
-5\. IF
+# 5. IF
 
 Определение того, является ли песня длинной.
 
 ```sql
-
-CREATE OR REPLACE FUNCTION is\_long\_song(
-
-&#x20;   p\_duration INT
-
+CREATE OR REPLACE FUNCTION is_long_song(
+    p_duration INT
 )
-
 RETURNS BOOLEAN
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   IF p\_duration > 300 THEN
-
-&#x20;       RETURN TRUE;
-
-&#x20;   ELSE
-
-&#x20;       RETURN FALSE;
-
-&#x20;   END IF;
-
+    IF p_duration > 300 THEN
+        RETURN TRUE;
+    ELSE
+        RETURN FALSE;
+    END IF;
 END;
-
 $$;
 
-
-
-SELECT is\_long\_song(350);
-
+SELECT is_long_song(350);
 ```
 
-
-
-6\. CASE
+# 6. CASE
 
 Определение категории песни по длительности.
 
 ```sql
-
-CREATE OR REPLACE FUNCTION song\_category(
-
-&#x20;   p\_duration INT
-
+CREATE OR REPLACE FUNCTION song_category(
+    p_duration INT
 )
-
 RETURNS TEXT
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   CASE
-
-&#x20;       WHEN p\_duration < 180 THEN
-
-&#x20;           RETURN 'Короткая';
-
-&#x20;       WHEN p\_duration <= 300 THEN
-
-&#x20;           RETURN 'Средняя';
-
-&#x20;       ELSE
-
-&#x20;           RETURN 'Длинная';
-
-&#x20;   END CASE;
-
+    CASE
+        WHEN p_duration < 180 THEN
+            RETURN 'Короткая';
+        WHEN p_duration <= 300 THEN
+            RETURN 'Средняя';
+        ELSE
+            RETURN 'Длинная';
+    END CASE;
 END;
-
 $$;
 
-
-
-SELECT song\_category(240);
-
+SELECT song_category(240);
 ```
 
-
-
-7\. WHILE
+# 7. WHILE
 
 Добавление нескольких тестовых исполнителей.
 
 ```sql
-
-CREATE OR REPLACE PROCEDURE add\_test\_artists(
-
-&#x20;   p\_count INT
-
+CREATE OR REPLACE PROCEDURE add_test_artists(
+    p_count INT
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 DECLARE
-
-&#x20;   i INT := 1;
-
+    i INT := 1;
 BEGIN
+    WHILE i <= p_count LOOP
+        INSERT INTO artist(name, formed_year)
+        VALUES ('Artist ' || i, 2020);
 
-&#x20;   WHILE i <= p\_count LOOP
-
-&#x20;       INSERT INTO artist(name, formed\_year)
-
-&#x20;       VALUES ('Artist ' || i, 2020);
-
-
-
-&#x20;       i := i + 1;
-
-&#x20;   END LOOP;
-
+        i := i + 1;
+    END LOOP;
 END;
-
 $$;
 
-
-
-CALL add\_test\_artists(5);
-
+CALL add_test_artists(5);
 ```
 
-
-
-8\. Блок EXCEPTION
+# 8. Блок EXCEPTION
 
 Обработка ошибки при добавлении уже существующего жанра.
 
 ```sql
-
-CREATE OR REPLACE PROCEDURE add\_genre(
-
-&#x20;   p\_name VARCHAR(50)
-
+CREATE OR REPLACE PROCEDURE add_genre(
+    p_name VARCHAR(50)
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   INSERT INTO genre(name)
-
-&#x20;   VALUES (p\_name);
-
-
+    INSERT INTO genre(name)
+    VALUES (p_name);
 
 EXCEPTION
-
-&#x20;   WHEN unique\_violation THEN
-
-&#x20;       RAISE NOTICE 'Такой жанр уже существует';
-
+    WHEN unique_violation THEN
+        RAISE NOTICE 'Такой жанр уже существует';
 END;
-
 $$;
 
-
-
-CALL add\_genre('Rock');
-
-CALL add\_genre('Rock');
-
-
+CALL add_genre('Rock');
+CALL add_genre('Rock');
 ```
 
-
-Здесь используется ограничение UNIQUE, которое уже есть в твоей таблице genre.
-
-9\. Оператор RAISE
+# 9. Оператор RAISE
 
 Проверка существования исполнителя по ID.
 
 ```sql
-
-CREATE OR REPLACE PROCEDURE check\_artist(
-
-&#x20;   p\_artist\_id INT
-
+CREATE OR REPLACE PROCEDURE check_artist(
+    p_artist_id INT
 )
-
 LANGUAGE plpgsql
-
 AS $$
-
 BEGIN
-
-&#x20;   IF NOT EXISTS (
-
-&#x20;       SELECT 1
-
-&#x20;       FROM artist
-
-&#x20;       WHERE artist\_id = p\_artist\_id
-
-&#x20;   ) THEN
-
-&#x20;       RAISE EXCEPTION 'Исполнитель не найден';
-
-&#x20;   ELSE
-
-&#x20;       RAISE NOTICE 'Исполнитель найден';
-
-&#x20;   END IF;
-
+    IF NOT EXISTS (
+        SELECT 1
+        FROM artist
+        WHERE artist_id = p_artist_id
+    ) THEN
+        RAISE EXCEPTION 'Исполнитель не найден';
+    ELSE
+        RAISE NOTICE 'Исполнитель найден';
+    END IF;
 END;
-
 $$;
 
-
-
-CALL check\_artist(1);
+CALL check_artist(1);
 ```
