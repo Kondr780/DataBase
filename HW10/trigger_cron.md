@@ -25,6 +25,7 @@ VALUES ('  The   TEST   Band  ', 2020)
 RETURNING artist_id, name;
 ROLLBACK;
 ```
+<img width="782" height="132" alt="image" src="https://github.com/user-attachments/assets/b8863fda-a4a0-45f5-aac6-6cb34027d01d" />
 
 ### Запрос 2. BEFORE / NEW / ROW
 
@@ -51,6 +52,7 @@ VALUES ('  Новый   альбом  ', 2026, 1)
 RETURNING album_id, title;
 ROLLBACK;
 ```
+<img width="837" height="135" alt="image" src="https://github.com/user-attachments/assets/75ce589f-bbd1-49e8-b3d9-548756f9446b" />
 
 ### Запрос 3. AFTER / OLD, NEW / ROW
 
@@ -92,6 +94,7 @@ ORDER BY changed_at DESC
 LIMIT 5;
 ROLLBACK;
 ```
+<img width="1780" height="145" alt="image" src="https://github.com/user-attachments/assets/500e2137-5402-4031-b39b-0f0e764714b9" />
 
 ### Запрос 4. AFTER / OLD / ROW
 
@@ -114,13 +117,13 @@ FOR EACH ROW
 EXECUTE FUNCTION report_removed_song();
 
 BEGIN;
--- Используется временная строка с отрицательным идентификатором.
 INSERT INTO song (song_id, title, duration_sec, track_number, album_id)
 VALUES (-1001, 'Тестовая песня', 180, 99, 1);
 
 DELETE FROM song WHERE song_id = -1001;
 ROLLBACK;
 ```
+<img width="1760" height="145" alt="image" src="https://github.com/user-attachments/assets/f5efe256-7b0c-4cdb-b6bf-bfb854e8cb76" />
 
 ### Запрос 5. AFTER / STATEMENT
 
@@ -156,6 +159,7 @@ SET duration_sec = duration_sec + 1
 WHERE album_id = 1;
 ROLLBACK;
 ```
+<img width="1755" height="142" alt="image" src="https://github.com/user-attachments/assets/4dc37ba8-0d7d-422a-ab38-c905d4c3d3e8" />
 
 ### Запрос 6. AFTER / OLD / STATEMENT
 
@@ -192,6 +196,7 @@ WHERE song_id IN (
 );
 ROLLBACK;
 ```
+<img width="1727" height="140" alt="image" src="https://github.com/user-attachments/assets/45542790-c98b-4799-96c4-66bdc5aad854" />
 
 ### Запрос 7. Отображение списка триггеров
 
@@ -208,11 +213,9 @@ FROM information_schema.triggers
 WHERE trigger_schema = current_schema()
 ORDER BY event_object_table, trigger_name;
 ```
+<img width="2622" height="660" alt="image" src="https://github.com/user-attachments/assets/f93568f9-a040-4751-9d9a-69544d1a0ee5" />
 
 ## 2. Задания по расписанию
-
-Для запуска нужен PostgreSQL с расширением `pg_cron` и включённой настройкой
-`shared_preload_libraries = 'pg_cron'`.
 
 ### Запрос 8. Раз в минуту обновлять сводку количества песен по альбомам
 
@@ -234,6 +237,7 @@ SELECT cron.schedule(
     $$REFRESH MATERIALIZED VIEW public.song_count_by_album$$
 ) AS job_id;
 ```
+<img width="422" height="160" alt="image" src="https://github.com/user-attachments/assets/71635215-46ac-4a01-80f1-37c0da341cb5" />
 
 ### Запрос 9. Каждые две минуты обновлять сводку количества песен по исполнителям
 
@@ -254,6 +258,7 @@ SELECT cron.schedule(
     $$REFRESH MATERIALIZED VIEW public.song_count_by_artist$$
 ) AS job_id;
 ```
+<img width="420" height="137" alt="image" src="https://github.com/user-attachments/assets/bd09b904-e043-431c-bc47-c5d9c5032224" />
 
 ### Запрос 10. Каждые три минуты удалять записи истории старше 90 дней
 
@@ -265,6 +270,7 @@ SELECT cron.schedule(
       WHERE changed_at < now() - interval '90 days'$$
 ) AS job_id;
 ```
+<img width="442" height="155" alt="image" src="https://github.com/user-attachments/assets/c46b37c5-820c-4020-8b96-867923207aac" />
 
 ### Запрос 11. Посмотреть настройки заданий
 
@@ -278,6 +284,7 @@ WHERE jobname IN (
 )
 ORDER BY jobid;
 ```
+<img width="1990" height="255" alt="image" src="https://github.com/user-attachments/assets/c7a6efc9-94d7-4c05-ad70-4a2a18d1c30a" />
 
 ### Запрос 12. Посмотреть последнее выполнение каждого задания
 
@@ -296,3 +303,4 @@ WHERE j.jobname IN (
 )
 ORDER BY j.jobid, r.runid DESC;
 ```
+<img width="2765" height="270" alt="image" src="https://github.com/user-attachments/assets/23a228af-6298-4b2e-bdf7-35fb3a191a8b" />
